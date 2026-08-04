@@ -11,20 +11,15 @@ import { operatorName, defaultAccount } from './mobileMoney.js';
 import { STATUS_LABELS } from './storage.js';
 import { KIND } from './documents.js';
 import { buildQRPayload, generateQRDataURL } from './qr.js';
+import { pdfPalette } from './theme.js';
 
 const PAGE_W = 210;
 const PAGE_H = 297;
 const M = 15; // marge latérale
 
-const COLOR = {
-  primary: [14, 124, 102],
-  primaryDark: [9, 90, 74],
-  ink: [16, 24, 40],
-  muted: [102, 112, 133],
-  line: [226, 232, 240],
-  zebra: [247, 250, 249],
-  accent: [245, 158, 11],
-};
+// Palette dérivée des tokens CSS : changer la charte dans styles/tokens.css
+// suffit à la répercuter sur les PDF, sans modifier ce fichier.
+let COLOR = pdfPalette();
 
 // Les polices standard PDF sont encodées WinAnsi : l'espace insécable n'y est
 // pas représenté et sortirait en caractère parasite.
@@ -347,6 +342,10 @@ export async function buildDocumentPDF({ kind, doc, client, company }) {
   } catch {
     // Le PDF reste valide sans QR plutôt que d'échouer entièrement.
   }
+
+  // Relu à chaque génération : les tokens peuvent avoir changé depuis le
+  // chargement du module (feuille de styles appliquée après, thème modifié).
+  COLOR = pdfPalette();
 
   const pdf = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
   pdf.setProperties({

@@ -17,6 +17,7 @@ import { buildQRPayload } from '../src/lib/qr.js';
 import { buildWhatsAppURL, buildShareMessage } from '../src/lib/share.js';
 import { filterClients, computeStats, filterDocuments, filterHistory } from '../src/lib/selectors.js';
 import { defaultAccount, MOMO_OPERATORS } from '../src/lib/mobileMoney.js';
+import { toRGB, toHex, pdfPalette } from '../src/lib/theme.js';
 
 const doc = (over = {}) => ({
   items: [{ id: 'l1', designation: 'Prestation', quantity: 2, unitPrice: 50000 }],
@@ -315,6 +316,25 @@ test('HI-2 — le journal est antéchronologique', () => {
   const dates = db.history.map((h) => new Date(h.at).getTime());
   const sorted = [...dates].sort((a, b) => b - a);
   assert.deepEqual(dates, sorted);
+});
+
+// --- Thème : les rendus non-CSS suivent les tokens ---------------------------
+
+test('Thème — conversion des couleurs de tokens vers RGB', () => {
+  assert.deepEqual(toRGB('#0e7c66'), [14, 124, 102]);
+  assert.deepEqual(toRGB('#fff'), [255, 255, 255]);
+  assert.deepEqual(toRGB('rgb(16, 24, 40)'), [16, 24, 40]);
+  assert.deepEqual(toRGB('rgba(16, 24, 40, 0.5)'), [16, 24, 40]);
+  assert.equal(toHex('rgb(14, 124, 102)'), '#0e7c66');
+});
+
+test('Thème — la palette du PDF est complète et exploitable par jsPDF', () => {
+  const palette = pdfPalette();
+  for (const key of ['primary', 'ink', 'muted', 'line', 'zebra', 'accent', 'onPrimary']) {
+    const value = palette[key];
+    assert.ok(Array.isArray(value) && value.length === 3, `${key} n’est pas un triplet RGB`);
+    value.forEach((n) => assert.ok(Number.isInteger(n) && n >= 0 && n <= 255, `${key} hors bornes`));
+  }
 });
 
 // --- TB-2 : statistiques -----------------------------------------------------

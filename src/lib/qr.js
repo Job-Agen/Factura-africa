@@ -9,6 +9,7 @@ import { computeTotals, formatXOFPlain, CURRENCY } from './money.js';
 import { formatDateShort } from './format.js';
 import { defaultAccount, operatorName } from './mobileMoney.js';
 import { KIND } from './documents.js';
+import { qrColors } from './theme.js';
 
 /** Contenu encodé dans le QR (QR-2). */
 export function buildQRPayload({ kind, doc, client, company }) {
@@ -41,7 +42,7 @@ export async function generateQRDataURL(payload, { width = 512, margin = 1 } = {
     width,
     margin,
     errorCorrectionLevel: 'M',
-    color: { dark: '#101828', light: '#FFFFFF' },
+    color: qrColors(),
   });
 }
 

@@ -18,9 +18,10 @@ npm run dev        # développement, http://localhost:5173
 | `npm run dev` | Serveur de développement |
 | `npm run build` | Build de production dans `dist/` |
 | `npm run preview` | Sert le build de production (port 4173) |
-| `npm test` | 24 tests du noyau métier |
+| `npm test` | 26 tests du noyau métier |
 | `node scripts/verify.mjs` | 33 vérifications navigateur des exigences du PRD |
 | `node scripts/inspect-pdf.mjs <fichier.pdf>` | Contrôle du contenu réel d'un PDF généré |
+| `node scripts/verify-theme.mjs` | Vérifie qu'un changement de token repeint bien les PDF |
 
 `verify.mjs` a besoin du build servi par `npm run preview` :
 
@@ -42,6 +43,22 @@ Les captures et le PDF produits pendant la vérification sont écrits dans `arti
 - **Mobile Money** — Orange Money, MTN Mobile Money, Moov Money, Airtel Money ; plusieurs comptes, un seul par défaut.
 - **Partage** — téléchargement du PDF et message WhatsApp pré-rempli.
 - **Historique** — journal filtrable de toutes les actions.
+
+## Charte graphique
+
+`src/styles/tokens.css` est **l'unique source de vérité** des couleurs, espacements,
+rayons, ombres et typographie. Aucune valeur n'est codée en dur ailleurs — y compris
+dans les rendus qui ne passent pas par CSS :
+
+- `src/lib/theme.js` relit les tokens à l'exécution et les convertit pour jsPDF (triplets RGB) et pour le QR Code (hexadécimal) ;
+- `src/lib/pdf.js` rafraîchit sa palette à chaque génération ;
+- seules exceptions assumées : les couleurs officielles des opérateurs Mobile Money (`src/lib/mobileMoney.js`), qui appartiennent à Orange, MTN, Moov et Airtel et ne doivent pas suivre la charte de l'application.
+
+**Pour brancher un design system**, remplacer les valeurs de `tokens.css` en
+conservant les noms de variables. L'interface, les PDF et les QR Codes suivent
+automatiquement. La commande `node scripts/verify-theme.mjs` le démontre : elle
+surcharge `--color-primary-600` et vérifie que la nouvelle couleur apparaît bien
+dans le flux du PDF généré.
 
 ## Documentation
 
