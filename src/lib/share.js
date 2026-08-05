@@ -49,3 +49,46 @@ export function shareOnWhatsApp(context) {
   }
   return url;
 }
+
+/** Le navigateur sait-il partager un fichier ? (vrai sur mobile, faux sur la plupart des postes fixes) */
+export function canShareFile(file) {
+  if (typeof navigator === 'undefined') return false;
+  if (typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function') return false;
+  try {
+    return navigator.canShare({ files: [file] });
+  } catch {
+    return false;
+  }
+}
+
+export class ShareCancelled extends Error {}
+
+/**
+ * PA-3 — partage du document.
+ *
+ * Quand le navigateur sait joindre un fichier, le client reçoit le PDF lui-même
+ * dans WhatsApp. Sinon, repli sur `wa.me`, qui n'accepte que du texte (PA-2).
+ * Renvoie le canal utilisé, pour le journal.
+ */
+export async function shareDocument(context, file) {
+  const isQuote = context.kind === KIND.QUOTE;
+  const label = `${isQuote ? 'Devis' : 'Facture'} ${context.doc.number}`;
+
+  if (file && canShareFile(file)) {
+    try {
+      await navigator.share({
+        files: [file],
+        title: label,
+        text: buildShareMessage(context),
+      });
+      return 'partage natif';
+    } catch (err) {
+      // L'utilisateur a fermé la feuille de partage : ne rien journaliser.
+      if (err?.name === 'AbortError') throw new ShareCancelled();
+      // Geste utilisateur expiré ou partage refusé : on retombe sur WhatsApp.
+    }
+  }
+
+  shareOnWhatsApp(context);
+  return 'WhatsApp';
+}

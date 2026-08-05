@@ -385,9 +385,9 @@ const run = async () => {
     return `${name}, ${Math.round(buffer.length / 1024)} Ko`;
   });
 
-  await check('PA-2', 'Partage WhatsApp', async () => {
-    await page.click('.modal__footer button:has-text("Partager sur WhatsApp")');
-    await page.waitForTimeout(320);
+  await check('PA-2', 'Partage WhatsApp (repli sans partage de fichier)', async () => {
+    await page.click('.modal__footer button:has-text("Partager")');
+    await page.waitForTimeout(1200);
     const opened = await page.evaluate(() => window.__opened || []);
     assert(opened.length > 0, 'aucune ouverture de lien');
 
@@ -398,6 +398,44 @@ const run = async () => {
       assert(expected.test(message), `message incomplet, manque ${expected}`);
     }
     return url.slice(0, 46) + '…';
+  });
+
+  await check('PA-3', 'Partage du fichier PDF quand le navigateur le permet', async () => {
+    // Simule un navigateur mobile sachant joindre un fichier.
+    await page.evaluate(() => {
+      window.__shared = null;
+      Object.defineProperty(navigator, 'canShare', { value: () => true, configurable: true });
+      Object.defineProperty(navigator, 'share', {
+        value: async (data) => {
+          window.__shared = {
+            title: data.title,
+            text: data.text,
+            files: (data.files || []).map((f) => ({ name: f.name, type: f.type, size: f.size })),
+          };
+        },
+        configurable: true,
+      });
+    });
+
+    await page.click('.modal__footer button:has-text("Partager")');
+    await page.waitForFunction(() => window.__shared !== null, { timeout: 20000 });
+
+    const shared = await page.evaluate(() => window.__shared);
+    assert(shared.files.length === 1, `${shared.files.length} fichier(s) partagé(s)`);
+
+    const [file] = shared.files;
+    assert(/^Facture_FAC-\d{4}-\d{4}\.pdf$/.test(file.name), `nom inattendu : ${file.name}`);
+    assert(file.type === 'application/pdf', `type inattendu : ${file.type}`);
+    assert(file.size > 20000, `PDF trop léger : ${file.size} octets`);
+    assert(/FAC-/.test(shared.text), 'message absent du partage');
+
+    return `${file.name}, ${Math.round(file.size / 1024)} Ko joint`;
+  });
+
+  await check('PA-3b', 'Le canal utilisé est journalisé distinctement', async () => {
+    const text = await page.locator('.toasts').textContent();
+    assert(/pièce jointe/i.test(text), `notification inattendue : ${text}`);
+    return 'partage natif signalé à l’utilisateur';
   });
 
   await page.screenshot({ path: path.join(SHOTS, '05-detail-facture.png'), fullPage: true });

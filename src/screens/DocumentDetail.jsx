@@ -59,8 +59,8 @@ export default function DocumentDetail({
           <Button icon={<IconDownload />} onClick={() => onDownload(kind, doc)} disabled={busy}>
             {busy ? 'Génération…' : 'Télécharger le PDF'}
           </Button>
-          <Button variant="primary" icon={<IconWhatsApp />} onClick={() => onShare(kind, doc)}>
-            Partager sur WhatsApp
+          <Button variant="primary" icon={<IconWhatsApp />} onClick={() => onShare(kind, doc)} disabled={busy}>
+            {busy ? 'Préparation…' : 'Partager'}
           </Button>
         </>
       }

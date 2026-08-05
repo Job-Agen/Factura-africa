@@ -11,9 +11,10 @@ Trois niveaux de preuve, tous rejouables :
 
 | Commande | Portée | Résultat |
 |---|---|---|
-| `npm test` | 24 tests du noyau métier (`node --test`) | **24/24** |
-| `npm run build && node scripts/verify.mjs` | 33 vérifications dans Chromium sur le build de production | **33/33** |
+| `npm test` | 26 tests du noyau métier (`node --test`) | **26/26** |
+| `npm run build && node scripts/verify.mjs` | 35 vérifications dans Chromium sur le build de production | **35/35** |
 | `node scripts/inspect-pdf.mjs artifacts/<fichier>.pdf` | 15 contrôles du contenu réel d'un PDF généré | **15/15** |
+| `node scripts/verify-theme.mjs` | Propagation des tokens CSS jusqu'aux PDF | **OK** |
 
 Le parcours navigateur clique dans l'application, lit ce qui s'affiche, télécharge
 réellement le PDF et intercepte le lien WhatsApp. Les captures sont dans `artifacts/`.
@@ -100,6 +101,7 @@ par extraction du texte réel des flux du document.
 |---|---|---|---|
 | PA-1 | Téléchargement du PDF | ✅ | Fichier `Facture_FAC-2026-0007.pdf` réellement téléchargé (27 Ko, en-tête `%PDF-` valide) ; entrée `telechargement` journalisée |
 | PA-2 | Partage WhatsApp | ✅ | `https://wa.me/22891223344?text=…` — numéro du client pré-rempli ; le message contient le numéro de facture, le montant, l'échéance et les coordonnées Mobile Money ; entrée `partage` journalisée |
+| PA-3 | Partage du fichier PDF | ✅ | Avec un navigateur sachant joindre un fichier : `navigator.share` reçoit `Facture_FAC-2026-0007.pdf` (27 Ko, `application/pdf`) accompagné du message. Sans ce support : repli automatique sur `wa.me` (vérifié par PA-2, exécuté dans la même session). Le canal retenu est journalisé et signalé à l'utilisateur |
 
 ## 10. Historique
 

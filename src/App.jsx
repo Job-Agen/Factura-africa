@@ -21,8 +21,8 @@ import {
   saveDocument, deleteDocument, duplicateDocument, convertQuoteToInvoice, setDocumentStatus,
   saveCompany, saveMomoAccount, deleteMomoAccount, logDownload, logShare,
 } from './lib/actions.js';
-import { downloadDocumentPDF } from './lib/pdf.js';
-import { shareOnWhatsApp } from './lib/share.js';
+import { downloadDocumentPDF, documentPDFFile } from './lib/pdf.js';
+import { shareDocument, ShareCancelled } from './lib/share.js';
 import { uid } from './lib/format.js';
 
 const ROUTES = [
@@ -176,10 +176,32 @@ export default function App() {
     }
   };
 
-  const handleShare = (kind, doc) => {
-    shareOnWhatsApp(context(kind, doc));
-    setDb(logShare(db, kind, doc));
-    notify(`${doc.number} partagé via WhatsApp.`, 'success');
+  const handleShare = async (kind, doc) => {
+    const ctx = context(kind, doc);
+    setBusy(true);
+    try {
+      // Le PDF est joint quand le navigateur le permet ; sinon seul le message part.
+      let file = null;
+      try {
+        file = await documentPDFFile(ctx);
+      } catch {
+        file = null;
+      }
+
+      const channel = await shareDocument(ctx, file);
+      setDb(logShare(db, kind, doc, channel));
+      notify(
+        channel === 'WhatsApp'
+          ? `${doc.number} partagé via WhatsApp.`
+          : `${doc.number} partagé avec le PDF en pièce jointe.`,
+        'success',
+      );
+    } catch (err) {
+      if (err instanceof ShareCancelled) return; // annulation : rien à signaler
+      notify(`Partage impossible : ${err?.message || err}`, 'error');
+    } finally {
+      setBusy(false);
+    }
   };
 
   // --- Paramètres ------------------------------------------------------------

@@ -19,7 +19,7 @@ npm run dev        # développement, http://localhost:5173
 | `npm run build` | Build de production dans `dist/` |
 | `npm run preview` | Sert le build de production (port 4173) |
 | `npm test` | 26 tests du noyau métier |
-| `node scripts/verify.mjs` | 33 vérifications navigateur des exigences du PRD |
+| `node scripts/verify.mjs` | 35 vérifications navigateur des exigences du PRD |
 | `node scripts/inspect-pdf.mjs <fichier.pdf>` | Contrôle du contenu réel d'un PDF généré |
 | `node scripts/verify-theme.mjs` | Vérifie qu'un changement de token repeint bien les PDF |
 
@@ -41,7 +41,7 @@ Les captures et le PDF produits pendant la vérification sont écrits dans `arti
 - **PDF** — logo ou monogramme, informations émetteur et client, tableau des prestations, totaux, QR Code, comptes Mobile Money, pied de page numéroté.
 - **QR Code** — généré automatiquement, contenant numéro, montant, échéance et coordonnées de paiement.
 - **Mobile Money** — Orange Money, MTN Mobile Money, Moov Money, Airtel Money ; plusieurs comptes, un seul par défaut.
-- **Partage** — téléchargement du PDF et message WhatsApp pré-rempli.
+- **Partage** — téléchargement du PDF, envoi du fichier lui-même via la feuille de partage du système sur mobile, repli sur un message WhatsApp pré-rempli ailleurs.
 - **Historique** — journal filtrable de toutes les actions.
 
 ## Charte graphique

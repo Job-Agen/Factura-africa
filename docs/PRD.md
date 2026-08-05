@@ -208,6 +208,7 @@ Un seul générateur sert les devis et les factures.
 |---|---|---|
 | PA-1 | Téléchargement du PDF | Bouton produisant un fichier nommé `Facture_FAC-2026-0001.pdf` ; entrée `telechargement` journalisée |
 | PA-2 | Partage WhatsApp | Ouvre `wa.me` avec un message pré-rempli (type, numéro, client, montant, échéance, Mobile Money) ; pré-rempli avec le téléphone du client s'il existe ; entrée `partage` journalisée |
+| PA-3 | Partage du fichier PDF | Quand le navigateur sait joindre un fichier (cas des mobiles), le PDF lui-même est transmis via la feuille de partage du système ; sinon repli automatique sur PA-2. Le canal retenu figure dans le journal ; une annulation par l'utilisateur ne journalise rien |
 
 ### 4.10 Historique — `HI`
 

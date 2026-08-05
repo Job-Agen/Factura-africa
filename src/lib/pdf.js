@@ -386,3 +386,13 @@ export async function documentPDFDataURL(context) {
   const pdf = await buildDocumentPDF(context);
   return pdf.output('datauristring');
 }
+
+/** Le PDF sous forme de fichier, pour le partage natif (PA-3). */
+export async function documentPDFFile(context) {
+  const pdf = await buildDocumentPDF(context);
+  const blob = pdf.output('blob');
+  const name = pdfFileName(context.kind, context.doc);
+  if (typeof File === 'function') return new File([blob], name, { type: 'application/pdf' });
+  blob.name = name;
+  return blob;
+}
